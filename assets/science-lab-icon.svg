@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0878ff"/><stop offset=".5" stop-color="#0751cb"/><stop offset="1" stop-color="#071b68"/></linearGradient>
+ <linearGradient id="ped" x2="0" y2="1"><stop stop-color="#a9f2ff"/><stop offset=".45" stop-color="#48baff"/><stop offset="1" stop-color="#0872d9"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#72d8ff"/><stop offset=".45" stop-color="#145dff"/><stop offset="1" stop-color="#061b82"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#e8ffff" stop-opacity=".9"/><stop offset=".35" stop-color="#69eaff" stop-opacity=".5"/><stop offset="1" stop-color="#00c5a0" stop-opacity=".8"/></linearGradient>
+ <linearGradient id="green" x2="0" y2="1"><stop stop-color="#c8ff73"/><stop offset="1" stop-color="#00c878"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff7a1"/><stop offset=".5" stop-color="#ffd22e"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
+ <linearGradient id="plate" x2="0" y2="1"><stop stop-color="#227eff"/><stop offset=".5" stop-color="#0737c8"/><stop offset="1" stop-color="#04145c"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="18"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1024" height="1024" rx="190" fill="url(#bg)"/>
+<ellipse cx="512" cy="862" rx="390" ry="54" fill="#00134c" opacity=".5" filter="url(#shadow)"/>
+<!-- platform -->
+<ellipse cx="512" cy="765" rx="418" ry="125" fill="#06358e" opacity=".8"/>
+<ellipse cx="512" cy="732" rx="420" ry="125" fill="url(#ped)" stroke="#a5f6ff" stroke-width="8"/>
+<ellipse cx="512" cy="710" rx="385" ry="96" fill="#9eeeff" opacity=".22"/>
+<!-- microscope stand -->
+<path d="M190 650V490Q190 350 320 315L385 345Q280 385 280 500V650Z" fill="#eaf6ff" stroke="#7fcaff" stroke-width="12"/>
+<path d="M330 270L398 140Q416 108 451 122L515 154 440 334Z" fill="#f5fbff" stroke="#70baff" stroke-width="14"/>
+<path d="M415 125L455 58Q469 36 495 47L540 65Q559 74 550 98L521 164Z" fill="#172d56" stroke="#a8eaff" stroke-width="12"/>
+<path d="M340 300L456 336 430 400 312 364Z" fill="url(#blue)" stroke="#c8f7ff" stroke-width="12"/>
+<path d="M385 365L430 385 410 485 367 472Z" fill="#d8f4ff" stroke="#2474d9" stroke-width="12"/>
+<path d="M445 382L485 394 465 490 425 480Z" fill="#d8f4ff" stroke="#2474d9" stroke-width="12"/>
+<rect x="275" y="490" width="280" height="58" rx="16" fill="#102d64" stroke="#9cecff" stroke-width="10"/>
+<ellipse cx="410" cy="520" rx="52" ry="13" fill="#28eaff" filter="url(#glow)"/>
+<path d="M185 650H520Q548 650 548 682V716H180V680Q180 650 185 650Z" fill="#f1faff" stroke="#58aaff" stroke-width="12"/>
+<rect x="175" y="700" width="380" height="34" rx="16" fill="url(#blue)" stroke="#b8efff" stroke-width="8"/>
+<circle cx="236" cy="590" r="58" fill="url(#blue)" stroke="#c3f4ff" stroke-width="12"/>
+<circle cx="236" cy="590" r="35" fill="#0c48bd" stroke="#68caff" stroke-width="8"/>
+<!-- flask -->
+<path d="M635 350H735V480L850 690Q875 742 820 750H555Q500 742 530 690L635 480Z" fill="url(#glass)" stroke="#e2ffff" stroke-width="15"/>
+<path d="M558 652Q675 625 830 654L856 710Q865 744 820 750H555Q510 740 535 700Z" fill="url(#green)" opacity=".95"/>
+<path d="M635 350H735" stroke="#eaffff" stroke-width="22" stroke-linecap="round"/>
+<path d="M620 650Q690 670 805 650" fill="none" stroke="#eaffff" stroke-width="10"/>
+<g fill="#d8ffff" opacity=".9"><circle cx="650" cy="610" r="12"/><circle cx="700" cy="570" r="10"/><circle cx="745" cy="620" r="14"/><circle cx="680" cy="510" r="9"/><circle cx="725" cy="460" r="12"/><circle cx="690" cy="405" r="8"/></g>
+<!-- test tubes -->
+<g transform="rotate(15 790 260)"><rect x="760" y="135" width="66" height="245" rx="32" fill="url(#glass)" stroke="#f0ffff" stroke-width="12"/><path d="M766 270H820V345Q820 370 793 370Q766 370 766 345Z" fill="#09aaff"/><path d="M760 145H826" stroke="#fff" stroke-width="18" stroke-linecap="round"/></g>
+<g transform="rotate(23 880 340)"><rect x="850" y="230" width="62" height="210" rx="30" fill="url(#glass)" stroke="#f0ffff" stroke-width="12"/><path d="M856 325H906V410Q906 430 881 430Q856 430 856 410Z" fill="#23e76c"/><path d="M850 240H912" stroke="#fff" stroke-width="16" stroke-linecap="round"/></g>
+<!-- molecule -->
+<g stroke="#e7fbff" stroke-width="18" stroke-linecap="round"><path d="M520 700L585 645 640 705 700 665"/><path d="M585 645L575 760"/></g>
+<g stroke="#fff" stroke-width="6"><circle cx="520" cy="700" r="43" fill="#ff315f"/><circle cx="585" cy="645" r="36" fill="#ffcc20"/><circle cx="640" cy="705" r="34" fill="#19d7ef"/><circle cx="700" cy="665" r="36" fill="#ffce25"/><circle cx="575" cy="760" r="32" fill="#16c9e8"/></g>
+<!-- sprout -->
+<ellipse cx="850" cy="735" rx="100" ry="35" fill="#74451f"/>
+<path d="M850 720Q840 645 860 585" fill="none" stroke="#1d9b42" stroke-width="20" stroke-linecap="round"/>
+<path d="M858 635Q780 550 735 590Q740 650 858 660Z" fill="url(#green)" stroke="#e0ffab" stroke-width="7"/>
+<path d="M858 610Q905 525 980 565Q965 630 858 640Z" fill="url(#green)" stroke="#e0ffab" stroke-width="7"/>
+<!-- sparkles -->
+<g fill="url(#gold)" stroke="#fff2a4" stroke-width="4"><path d="M120 310L138 355 183 373 138 391 120 436 102 391 57 373 102 355Z"/><path d="M875 460L891 500 931 516 891 532 875 572 859 532 819 516 859 500Z"/><path d="M650 100L664 135 699 149 664 163 650 198 636 163 601 149 636 135Z"/></g>
+<g fill="#e8ffff" opacity=".85"><circle cx="170" cy="450" r="17"/><circle cx="745" cy="100" r="13"/><circle cx="920" cy="690" r="11"/><circle cx="600" cy="280" r="10"/></g>
+<!-- label plaque -->
+<rect x="90" y="830" width="844" height="150" rx="65" fill="#00145e" opacity=".65"/>
+<rect x="86" y="810" width="852" height="150" rx="65" fill="url(#plate)" stroke="#5cbcff" stroke-width="10"/>
+<text x="512" y="906" text-anchor="middle" direction="rtl" font-family="Noto Naskh Arabic, Noto Sans Arabic, sans-serif" font-size="76" font-weight="bold" fill="url(#gold)" stroke="#6d3100" stroke-width="2" paint-order="stroke">مختبر العلوم 3D</text>
+</svg>

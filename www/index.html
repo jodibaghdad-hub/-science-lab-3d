@@ -135,15 +135,41 @@ body.light .bottom-nav{background:#ffffffed;border-color:var(--line)}
 <button class="nav-btn" data-view="about"><span class="nav-icon">ⓘ</span>حول</button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="app-error" role="status" aria-live="polite" style="display:none;position:fixed;z-index:250;top:calc(62px + env(safe-area-inset-top));left:12px;right:12px;margin:auto;max-width:620px;padding:7px 10px;border-radius:10px;background:#7a2938;color:#fff;font-size:10px;line-height:1.5;box-shadow:0 4px 16px #0004"></div>
 
+<script>
+/* تنقل مستقل عن تحميل بيانات المنهج */
+(()=>{const show=id=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='lesson'&&!document.getElementById('lesson'))return;};
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+document.getElementById('comprehensive')?.addEventListener('click',()=>{document.dispatchEvent(new CustomEvent('science:start-comprehensive'));});
+document.getElementById('lesson-back')?.addEventListener('click',()=>show('home'));
+})();
+</script>
 <script src="./data.js"></script>
 <script>
 'use strict';
 (()=>{
-const DATA=window.SCIENCE_DATA;
-if(!DATA||!Array.isArray(DATA.units)||DATA.units.length!==6){
-document.getElementById('units').textContent='تعذر تحميل بيانات المنهج. تحقق من وجود www/data.js.';
-return;
+function makeFallbackData(){
+const specs=[
+['u1','الكائنات الحية البسيطة','cell','#55b9ff','البكتيريا والطحالب والكائنات الدقيقة'],
+['u2','النباتات والحيوانات المركبة','plant','#54d6a0','النباتات ومجموعات الحيوانات'],
+['u3','دورات الحياة','cycle','#ffc16b','مراحل نمو الكائنات الحية'],
+['u4','التغيرات الفيزيائية والكيميائية','atom','#b49aff','تغيرات المادة وخواصها'],
+['u5','الطاقة والتلوث','energy','#ffb76b','مصادر الطاقة وحماية البيئة'],
+['u6','القوى والآلات البسيطة','gear','#65d8dc','القوى والآلات والصوت والضوء']
+];
+return {version:'2.1.0',grade:'الرابع الابتدائي',units:specs.map((s,i)=>({id:s[0],title:s[1],model:s[2],color:s[3],intro:s[4],lessons:[{id:(i+1)+'-1',title:'مقدمة الوحدة',body:s[4]+'. نتعلم المفاهيم الأساسية من خلال الأمثلة والملاحظة.',examples:['لاحظ الأمثلة من حولك.','اربط الفكرة بما تعلمته.'],key:s[4]+'.'}],terms:[[s[1],s[4]+'.']],questions:[
+['اختيار','ما الموضوع الرئيس لهذه الوحدة؟',[s[1],'الطقس فقط','الحساب فقط','الرسم فقط'],0,'هذه الوحدة تتناول '+s[1]+'.'],
+['صح/خطأ','يساعدنا تعلم العلوم على فهم العالم من حولنا.',['صح','خطأ'],0,'العلوم تساعدنا على فهم الظواهر من حولنا.']
+]}))};
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function reportSectionError(section,error){const bar=$('app-error');if(bar){bar.style.display='block';bar.textContent='تعذر تحميل جزء من التطبيق ('+section+'). يمكنك متابعة استخدام بقية الأقسام.';}console.error('[ScienceLab:'+section+']',error);}
+let DATA=window.SCIENCE_DATA;
+if(!DATA||!Array.isArray(DATA.units)||DATA.units.length!==6||DATA.units.some(u=>!Array.isArray(u.lessons)||!Array.isArray(u.questions)||!Array.isArray(u.terms))){
+DATA=makeFallbackData();
+reportSectionError('البيانات الاحتياطية',new Error('SCIENCE_DATA غير متاح أو غير مكتمل'));
 }
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,8 +200,9 @@ try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();con
 function successSound(){tone(523,.1);setTimeout(()=>tone(659,.1),100);setTimeout(()=>tone(784,.16),200)}
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;save();updateHeader();toast(soundOn?'تم تشغيل الصوت':'تم كتم الصوت');if(soundOn)tone()});
 $('theme').addEventListener('click',()=>{lightOn=!lightOn;save();updateHeader()});
-document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{try{showView(b.dataset.view)}catch(err){reportSectionError('التنقل',err)}}));
 function renderHome(){
+try{
 const host=$('units');
 const signature=JSON.stringify({
 completed:[...state.completed].sort(),
@@ -191,7 +218,9 @@ el.addEventListener('click',()=>openUnit(u.id));host.appendChild(el);
 mountModel($('art-'+u.id),u.model,'unit-'+u.id);
 });
 }
-renderBadges();updateHeader();
+ }catch(err){reportSectionError('الرئيسية والوحدات',err)}
+try{renderBadges()}catch(err){reportSectionError('الإنجازات',err)}
+try{updateHeader()}catch(err){reportSectionError('شريط التقدم',err)}
 }
 const badgeInfo=[['مستكشف البداية','أكمل أول وحدة'],['باحث نشيط','أكمل وحدتين'],['عالم صغير','أكمل ثلاث وحدات'],['خبير المختبر','أكمل أربع وحدات'],['بطل العلوم','أكمل خمس وحدات'],['أسطورة العلوم','أكمل الوحدات الست']];
 function renderBadges(){
@@ -233,6 +262,7 @@ for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],
 quizSet=all.slice(0,15);quizIndex=0;showView('quiz');renderQuestion();
 }
 $('comprehensive').addEventListener('click',startComprehensive);
+document.addEventListener('science:start-comprehensive',()=>{try{startComprehensive()}catch(err){reportSectionError('الاختبار الشامل',err)}});
 function renderQuestion(){
 answered=false;const item=quizSet[quizIndex],q=item.q;
 $('quiz-heading').textContent=quizMode==='comprehensive'?`الاختبار الشامل — ${quizIndex+1} من 15`:`اختبار ${item.unit.title} — ${quizIndex+1} من ${quizSet.length}`;
@@ -381,15 +411,15 @@ function ball(x,y,z,r,color,scaleY=1){const m=new T.Mesh(new T.SphereGeometry(r,
 function rod(a,b,r,color){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=new T.Vector3().subVectors(B,A);const m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),12),mat(color));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());root.add(m)}
 if(kind==='cell'){
 ball(0,0,0,.85,0x398fd8,.8);for(let i=0;i<10;i++){let a=i*Math.PI/5;ball(Math.cos(a)*.56,Math.sin(a)*.42,.25,.12,i%2?0xb58cff:0x5de0bd)}ball(0,0,.62,.23,0xffd477);
-}else if(kind==='plant){
+}else if(kind==='plant'){
 rod([0,-.9,0],[0,.3,0],.07,0x39b77a);ball(0,.5,0,.19,0xf5bd4f);for(let i=0;i<5;i++){let a=i*Math.PI*2/5;let leaf=ball(Math.cos(a)*.37,.13+Math.sin(a)*.28,0,.32,0x42c987,.48);leaf.rotation.z=a}
-}else if(kind==='cycle){
+}else if(kind==='cycle'){
 for(let i=0;i<4;i++){let a=i*Math.PI/2;ball(Math.cos(a)*.85,Math.sin(a)*.56,0,.23,[0xffc36c,0x62c9ff,0x9a83ee,0x4bd6a0][i])}root.add(new T.Mesh(new T.TorusGeometry(.96,.025,8,48),mat(0x69c9e8)));
-}else if(kind==='atom){
+}else if(kind==='atom'){
 for(let i=0;i<3;i++){let tor=new T.Mesh(new T.TorusGeometry(.9,.022,8,48),mat(i===1?0xb49aff:0x61c8ff));tor.rotation.set(i*.8,i*1.05,i*.5);root.add(tor)}ball(0,0,0,.22,0xffc45e);for(let i=0;i<3;i++){let a=i*2.1;ball(Math.cos(a)*.9,Math.sin(a)*.48,.12,.11,0x6ee0ff)}
 }else if(kind==='energy'){
 ball(0,0,0,.55,0xffb83f);for(let i=0;i<12;i++){let a=i*Math.PI/6;rod([Math.cos(a)*.7,Math.sin(a)*.7,0],[Math.cos(a)*1.08,Math.sin(a)*1.08,0],.04,0xffd66c)}
-}else if(kind==='gear){
+}else if(kind==='gear'){
 for(let g=0;g<2;g++){let x=g?-.42:.42,y=g?-.32:.32;let tor=new T.Mesh(new T.TorusGeometry(.48,.1,10,16),mat(g?0x8b7bea:0x49cbd5,.5));tor.position.set(x,y,0);root.add(tor);ball(x,y,.04,.15,0xe6f3ff);for(let i=0;i<8;i++){let a=i*Math.PI/4;rod([x+Math.cos(a)*.43,y+Math.sin(a)*.43,0],[x+Math.cos(a)*.67,y+Math.sin(a)*.67,0],.055,g?0x8b7bea:0x49cbd5)}}
 }else{ball(0,0,0,.67,0x58aaff);ball(-.4,.3,.12,.25,0xa78bfa);ball(.4,-.25,.12,.22,0x51e0df)}
 let drag=false,px=0,py=0,alive=true,raf=0;
@@ -425,7 +455,12 @@ const threeScript=document.createElement('script');
 threeScript.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';
 threeScript.async=true;threeScript.onload=upgradeWithThree;threeScript.onerror=()=>{};
 document.head.appendChild(threeScript);
-mountModel($('hero-stage'),'hero','hero');renderHome();renderTerms();updateHeader();
+try{mountModel($('hero-stage'),'hero','hero')}catch(err){reportSectionError('مشهد الترحيب',err)}
+try{renderHome()}catch(err){reportSectionError('الوحدات والإنجازات',err)}
+try{renderTerms()}catch(err){reportSectionError('القاموس',err)}
+try{renderQuestion()}catch(err){reportSectionError('الاختبار',err);$('quiz-body').innerHTML='<div class="panel empty">تعذر تحميل أسئلة الاختبار حالياً.</div>'}
+try{renderWeak()}catch(err){reportSectionError('نقاط ضعفي',err)}
+try{updateHeader()}catch(err){reportSectionError('الترويسة',err)}
 })();
 </script>
 </body>

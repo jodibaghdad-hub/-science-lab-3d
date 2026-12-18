@@ -206,6 +206,13 @@ try{history.pushState({scienceLabView:'home'},'',location.href.split('#')[0]+'#h
 }
 try{history.replaceState({scienceLabView:'home'},'',location.href.split('#')[0]+'#home');history.pushState({scienceLabView:'home'},'',location.href.split('#')[0]+'#home')}catch(e){}
 window.addEventListener('popstate',()=>handleAppBack());
+try{
+const CapacitorApp=window.Capacitor?.Plugins?.App||window.Capacitor?.registerPlugin?.('App');
+if(CapacitorApp?.addListener){
+CapacitorApp.addListener('backButton',()=>handleAppBack()).catch(()=>{});
+}
+}catch(e){console.warn('Native back handler unavailable',e)}
+
 
 function updateHeader(){
 $('xp').textContent=state.xp;

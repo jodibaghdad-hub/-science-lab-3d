@@ -15,7 +15,7 @@ body{background:radial-gradient(ellipse at 85% -5%,#214674 0,transparent 42%),li
 body.light{background:linear-gradient(155deg,#edf3fb,#dce8f7)}
 button,a{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999}
-.topbar{position:fixed;z-index:100;top:0;left:0;right:0;height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;background:#071426ed;backdrop-filter:blur(18px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden}
+.topbar{position:fixed;z-index:100;top:0;left:0;right:0;height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;background:#071426ed;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden}
 body.light .topbar{background:#ffffffed}
 .brand{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
 .brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:linear-gradient(145deg,#58baff,#7658ed);display:grid;place-items:center;color:white;font-weight:900;box-shadow:inset 0 2px 5px #ffffff80,0 4px 0 #294d87}
@@ -83,7 +83,7 @@ body.light .topbar{background:#ffffffed}
 .badge-card p{font-size:9px;line-height:1.6;color:var(--muted);margin:0}
 .badge-state{display:inline-block;margin-top:7px;padding:3px 7px;border-radius:20px;background:var(--panel2);font-size:9px;font-weight:900;color:var(--muted)}
 .badge-card.unlocked .badge-state{color:#27bf8a;background:#27bf8a20}
-.bottom-nav{position:fixed;z-index:110;left:9px;right:9px;bottom:calc(7px + env(safe-area-inset-bottom));width:min(650px,calc(100% - 18px));margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:7px;background:#09172af2;border:1px solid #ffffff20;border-radius:19px;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0007}
+.bottom-nav{position:fixed;z-index:110;left:9px;right:9px;bottom:calc(7px + env(safe-area-inset-bottom));width:min(650px,calc(100% - 18px));margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:7px;background:#09172af2;border:1px solid #ffffff20;border-radius:19px;box-shadow:0 12px 35px #0007}
 body.light .bottom-nav{background:#ffffffed;border-color:var(--line)}
 .nav-btn{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:7px 1px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:900;white-space:nowrap}
 .nav-icon{font-size:17px;line-height:1}
@@ -150,10 +150,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const KEY='oshi_science_lab_3d_v210';
 let state={xp:0,completed:[],weak:[],sound:true,light:false,doneQuestions:[]};
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){console.warn('تعذر قراءة التقدم المحفوظ، سيبدأ التطبيق بحالة جديدة.',e)}
-let soundOn=state.sound!==false,lightOn=!!state.light,currentUnit=null,currentLesson=0,quizSet=[],quizIndex=0,quizMode='unit',answered=false,rendererInstances=[];
+let soundOn=state.sound!==false,lightOn=!!state.light,currentUnit=null,currentLesson=0,quizSet=[],quizIndex=0,quizMode='unit',answered=false;
+const sceneCleanups=new Map();
+let homeGridSignature=null;
 function save(){state.sound=soundOn;state.light=lightOn;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('تعذر حفظ التقدم على هذا الجهاز')}}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2200)}
-function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='weak')renderWeak();if(id==='glossary')renderTerms();if(id==='home')renderHome()}
+function showView(id){if(id!=='lesson')cleanupScene($('lesson-stage'));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='weak')renderWeak();if(id==='glossary')renderTerms();if(id==='home')renderHome()}
 function updateHeader(){
 $('xp').textContent=state.xp;
 const n=state.completed.length;
@@ -174,12 +176,21 @@ $('sound').addEventListener('click',()=>{soundOn=!soundOn;save();updateHeader();
 $('theme').addEventListener('click',()=>{lightOn=!lightOn;save();updateHeader()});
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 function renderHome(){
-const host=$('units');host.innerHTML='';
+const host=$('units');
+const signature=JSON.stringify({
+completed:[...state.completed].sort(),
+mistakes:state.weak.map(x=>x.key).sort()
+});
+if(signature!==homeGridSignature){
+homeGridSignature=signature;
+host.innerHTML='';
 DATA.units.forEach((u,i)=>{
 const el=document.createElement('article');el.className='unit';el.style.setProperty('--accent',u.color);
 el.innerHTML=`<div class="unit-top"><span class="tag">الوحدة ${i+1}</span><span>${state.completed.includes(u.id)?'✓ مكتملة':'جاهزة'}</span></div><div class="unit-art" id="art-${u.id}"></div><h3>${esc(u.title)}</h3><p>${esc(u.intro)}</p><div class="unit-foot"><span>${u.lessons.length} دروس فرعية</span><span>افتح ←</span></div>`;
-el.addEventListener('click',()=>openUnit(u.id));host.appendChild(el);mountModel($('art-'+u.id),u.model,'unit-'+u.id);
+el.addEventListener('click',()=>openUnit(u.id));host.appendChild(el);
+mountModel($('art-'+u.id),u.model,'unit-'+u.id);
 });
+}
 renderBadges();updateHeader();
 }
 const badgeInfo=[['مستكشف البداية','أكمل أول وحدة'],['باحث نشيط','أكمل وحدتين'],['عالم صغير','أكمل ثلاث وحدات'],['خبير المختبر','أكمل أربع وحدات'],['بطل العلوم','أكمل خمس وحدات'],['أسطورة العلوم','أكمل الوحدات الست']];
@@ -285,8 +296,7 @@ draw();
 // Lightweight offline 3D renderer: perspective-projected shaded geometry on Canvas.
 function mountModel(el,kind,key){
 if(!el)return;
-const old=rendererInstances.find(x=>x.key===key);
-if(old){old.stop();rendererInstances=rendererInstances.filter(x=>x!==old)}
+cleanupScene(el);
 el.innerHTML='';
 const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;height:100%;display:block;touch-action:pan-y';el.appendChild(canvas);
 const ctx=canvas.getContext('2d');let angle=0,tilt=-.16,drag=false,lastX=0,lastY=0,raf=0,alive=true;
@@ -335,67 +345,80 @@ function down(e){drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapt
 function move(e){if(!drag)return;angle+=(e.clientX-lastX)*.012;tilt=Math.max(-.8,Math.min(.8,tilt+(e.clientY-lastY)*.008));lastX=e.clientX;lastY=e.clientY}
 function up(){drag=false}
 canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);draw();
-rendererInstances.push({key,stop(){alive=false;cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',up)}});
-if(window.THREE)upgradeWithThree();
+sceneCleanups.set(el,()=>{alive=false;cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',up);if(canvas.parentNode===el)el.removeChild(canvas)});
+if(el.id==='lesson-stage'&&window.THREE)upgradeWithThree();
 }
 // Initialize the offline canvas scene immediately. A Three.js WebGL scene upgrades it when available.
+function cleanupScene(container){
+if(!container)return;
+const cleanup=sceneCleanups.get(container);
+if(cleanup){try{cleanup()}catch(err){console.warn('Scene cleanup failed',err)}sceneCleanups.delete(container)}
+}
 function upgradeWithThree(){
-if(!window.THREE||!window.THREE.WebGLRenderer)return;
+const el=$('lesson-stage');
+if(!window.THREE||!window.THREE.WebGLRenderer||!el||!$('lesson').classList.contains('active')||!currentUnit)return;
+cleanupScene(el);
 const T=window.THREE;
-document.querySelectorAll('.hero-stage,.unit-art,.stage').forEach((el)=>{
-const fallback=el.querySelector('canvas');if(!fallback)return;
-let kind='hero';
-if(el.id.startsWith('art-'))kind=DATA.units.find(u=>('art-'+u.id)===el.id)?.model||'hero';
-else if(el.id==='lesson-stage')kind=currentUnit?.model||'hero';
-const prior=rendererInstances.find(x=>x.key===(el.id==='hero-stage'?'hero':el.id.startsWith('art-')?'unit-'+el.id.slice(4):'lesson-'+(currentUnit?.id||'')));
-if(prior){prior.stop();rendererInstances=rendererInstances.filter(x=>x!==prior)}
+const fallback=el.querySelector('canvas');
+if(!fallback)return;
+const kind=currentUnit.model;
 try{
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(el.clientWidth||180,el.clientHeight||120);renderer.outputColorSpace=T.SRGBColorSpace;
-renderer.domElement.style.cssText='width:100%;height:100%;display:block;touch-action:pan-y';el.replaceChildren(renderer.domElement);
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,(el.clientWidth||180)/(el.clientHeight||120),.1,100);camera.position.set(0,0,4.7);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setSize(el.clientWidth||180,el.clientHeight||120);
+renderer.outputColorSpace=T.SRGBColorSpace;
+renderer.domElement.style.cssText='width:100%;height:100%;display:block;touch-action:pan-y';
+el.replaceChildren(renderer.domElement);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,(el.clientWidth||180)/(el.clientHeight||120),.1,100);
+camera.position.set(0,0,4.7);
 scene.add(new T.HemisphereLight(0xd8edff,0x17233a,2.1));
-const key=new T.DirectionalLight(0xffffff,3.2);key.position.set(3,4,5);scene.add(key);
+const keyLight=new T.DirectionalLight(0xffffff,3.2);keyLight.position.set(3,4,5);scene.add(keyLight);
 const rim=new T.PointLight(0x65aaff,13);rim.position.set(-3,-1,3);scene.add(rim);
 const root=new T.Group();scene.add(root);
 const mat=(color,metal=.12)=>new T.MeshStandardMaterial({color,roughness:.32,metalness:metal});
-function ball(x,y,z,r,color,scaleY=1){const m=new T.Mesh(new T.SphereGeometry(r,28,20),mat(color));m.position.set(x,y,z);m.scale.y*=scaleY;m.castShadow=true;root.add(m);return m}
-function rod(a,b,r,color){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=new T.Vector3().subVectors(B,A);const m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),14),mat(color));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());root.add(m)}
+function ball(x,y,z,r,color,scaleY=1){const m=new T.Mesh(new T.SphereGeometry(r,24,18),mat(color));m.position.set(x,y,z);m.scale.y*=scaleY;root.add(m);return m}
+function rod(a,b,r,color){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=new T.Vector3().subVectors(B,A);const m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),12),mat(color));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());root.add(m)}
 if(kind==='cell'){
-ball(0,0,0,.85,0x398fd8,.8);
-for(let i=0;i<10;i++){let a=i*Math.PI/5;ball(Math.cos(a)*.56,Math.sin(a)*.42,.25,.12,i%2?0xb58cff:0x5de0bd)}
-ball(0,0,.62,.23,0xffd477);
-}else if(kind==='plant'){
-rod([0,-.9,0],[0,.3,0],.07,0x39b77a);ball(0,.5,0,.19,0xf5bd4f);
-for(let i=0;i<5;i++){let a=i*Math.PI*2/5;let leaf=ball(Math.cos(a)*.37,.13+Math.sin(a)*.28,0,.32,0x42c987,.48);leaf.rotation.z=a}
-}else if(kind==='cycle'){
-for(let i=0;i<4;i++){let a=i*Math.PI/2;ball(Math.cos(a)*.85,Math.sin(a)*.56,0,.23,[0xffc36c,0x62c9ff,0x9a83ee,0x4bd6a0][i])}
-root.add(new T.Mesh(new T.TorusGeometry(.96,.025,10,64),mat(0x69c9e8)));
-}else if(kind==='atom'){
-for(let i=0;i<3;i++){let tor=new T.Mesh(new T.TorusGeometry(.9,.022,8,64),mat(i===1?0xb49aff:0x61c8ff));tor.rotation.set(i*.8,i*1.05,i*.5);root.add(tor)}
-ball(0,0,0,.22,0xffc45e);
-for(let i=0;i<3;i++){let a=i*2.1;ball(Math.cos(a)*.9,Math.sin(a)*.48,.12,.11,0x6ee0ff)}
+ball(0,0,0,.85,0x398fd8,.8);for(let i=0;i<10;i++){let a=i*Math.PI/5;ball(Math.cos(a)*.56,Math.sin(a)*.42,.25,.12,i%2?0xb58cff:0x5de0bd)}ball(0,0,.62,.23,0xffd477);
+}else if(kind==='plant){
+rod([0,-.9,0],[0,.3,0],.07,0x39b77a);ball(0,.5,0,.19,0xf5bd4f);for(let i=0;i<5;i++){let a=i*Math.PI*2/5;let leaf=ball(Math.cos(a)*.37,.13+Math.sin(a)*.28,0,.32,0x42c987,.48);leaf.rotation.z=a}
+}else if(kind==='cycle){
+for(let i=0;i<4;i++){let a=i*Math.PI/2;ball(Math.cos(a)*.85,Math.sin(a)*.56,0,.23,[0xffc36c,0x62c9ff,0x9a83ee,0x4bd6a0][i])}root.add(new T.Mesh(new T.TorusGeometry(.96,.025,8,48),mat(0x69c9e8)));
+}else if(kind==='atom){
+for(let i=0;i<3;i++){let tor=new T.Mesh(new T.TorusGeometry(.9,.022,8,48),mat(i===1?0xb49aff:0x61c8ff));tor.rotation.set(i*.8,i*1.05,i*.5);root.add(tor)}ball(0,0,0,.22,0xffc45e);for(let i=0;i<3;i++){let a=i*2.1;ball(Math.cos(a)*.9,Math.sin(a)*.48,.12,.11,0x6ee0ff)}
 }else if(kind==='energy'){
-ball(0,0,0,.55,0xffb83f);
-for(let i=0;i<12;i++){let a=i*Math.PI/6;rod([Math.cos(a)*.7,Math.sin(a)*.7,0],[Math.cos(a)*1.08,Math.sin(a)*1.08,0],.04,0xffd66c)}
-}else if(kind==='gear'){
-for(let g=0;g<2;g++){let x=g?-.42:.42,y=g?-.32:.32;let tor=new T.Mesh(new T.TorusGeometry(.48,.1,12,16),mat(g?0x8b7bea:0x49cbd5,.5));tor.position.set(x,y,0);root.add(tor);ball(x,y,.04,.15,0xe6f3ff);for(let i=0;i<8;i++){let a=i*Math.PI/4;rod([x+Math.cos(a)*.43,y+Math.sin(a)*.43,0],[x+Math.cos(a)*.67,y+Math.sin(a)*.67,0],.055,g?0x8b7bea:0x49cbd5)}}
-}else{
-ball(0,0,0,.67,0x58aaff);ball(-.4,.3,.12,.25,0xa78bfa);ball(.4,-.25,.12,.22,0x51e0df);
-}
-let drag=false,px=0,py=0,alive=true;
-renderer.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
-renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;root.rotation.y+=(e.clientX-px)*.012;root.rotation.x+=(e.clientY-py)*.008;px=e.clientX;py=e.clientY});
-renderer.domElement.addEventListener('pointerup',()=>drag=false);
-renderer.domElement.addEventListener('pointercancel',()=>drag=false);
-let raf=0;
+ball(0,0,0,.55,0xffb83f);for(let i=0;i<12;i++){let a=i*Math.PI/6;rod([Math.cos(a)*.7,Math.sin(a)*.7,0],[Math.cos(a)*1.08,Math.sin(a)*1.08,0],.04,0xffd66c)}
+}else if(kind==='gear){
+for(let g=0;g<2;g++){let x=g?-.42:.42,y=g?-.32:.32;let tor=new T.Mesh(new T.TorusGeometry(.48,.1,10,16),mat(g?0x8b7bea:0x49cbd5,.5));tor.position.set(x,y,0);root.add(tor);ball(x,y,.04,.15,0xe6f3ff);for(let i=0;i<8;i++){let a=i*Math.PI/4;rod([x+Math.cos(a)*.43,y+Math.sin(a)*43,0],[x+Math.cos(a)*.67,y+Math.sin(a)*.67,0],.055,g?0x8b7bea:0x49cbd5)}}
+}else{ball(0,0,0,.67,0x58aaff);ball(-.4,.3,.12,.25,0xa78bfa);ball(.4,-.25,.12,.22,0x51e0df)}
+let drag=false,px=0,py=0,alive=true,raf=0;
+const down=e=>{drag=true;px=e.clientX;py=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId)};
+const move=e=>{if(!drag)return;root.rotation.y+=(e.clientX-px)*.012;root.rotation.x+=(e.clientY-py)*.008;px=e.clientX;py=e.clientY};
+const up=()=>{drag=false};
+renderer.domElement.addEventListener('pointerdown',down);
+renderer.domElement.addEventListener('pointermove',move);
+renderer.domElement.addEventListener('pointerup',up);
+renderer.domElement.addEventListener('pointercancel',up);
 function animate(){if(!alive)return;if(!drag)root.rotation.y+=.004;renderer.render(scene,camera);raf=requestAnimationFrame(animate)}
-animate();
 const ro=new ResizeObserver(()=>{if(!alive)return;const w=el.clientWidth||180,h=el.clientHeight||120;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()});
 ro.observe(el);
-rendererInstances.push({key:(el.id==='hero-stage'?'hero':el.id.startsWith('art-')?'unit-'+el.id.slice(4):'lesson-'+(currentUnit?.id||'')),stop(){alive=false;cancelAnimationFrame(raf);ro.disconnect();renderer.dispose()}});
-}catch(err){/* Keep the already-rendered Canvas 3D fallback if WebGL initialization fails. */}
+el.replaceChildren(renderer.domElement);
+animate();
+sceneCleanups.set(el,()=>{
+alive=false;cancelAnimationFrame(raf);ro.disconnect();
+renderer.domElement.removeEventListener('pointerdown',down);
+renderer.domElement.removeEventListener('pointermove',move);
+renderer.domElement.removeEventListener('pointerup',up);
+renderer.domElement.removeEventListener('pointercancel',up);
+if(renderer.domElement.parentNode===el)el.removeChild(renderer.domElement);
+renderer.dispose();
+if(typeof renderer.forceContextLoss==='function')renderer.forceContextLoss();
 });
+}catch(err){
+try{renderer?.dispose?.();renderer?.forceContextLoss?.()}catch(_){}
+console.warn('Three.js scene unavailable; Canvas fallback retained.',err);
+if(!el.querySelector('canvas'))mountModel(el,kind,'lesson-'+currentUnit.id);
+}
 }
 const threeScript=document.createElement('script');
 threeScript.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';

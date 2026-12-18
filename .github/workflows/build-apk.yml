@@ -45,6 +45,38 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
+      - name: Generate Science Lab launcher icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core
+          python -m pip install --quiet cairosvg pillow
+          python - <<'PY'
+          import os, cairosvg
+          from PIL import Image
+          svg='assets/science-lab-icon.svg'
+          os.makedirs('/tmp/science-icon',exist_ok=True)
+          cairosvg.svg2png(url=svg,write_to='/tmp/science-icon/master.png',output_width=1024,output_height=1024)
+          master=Image.open('/tmp/science-icon/master.png').convert('RGBA')
+          base='android/app/src/main/res'
+          sizes={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+          for density,size in sizes.items():
+              folder=os.path.join(base,'mipmap-'+density)
+              os.makedirs(folder,exist_ok=True)
+              icon=master.resize((size,size),Image.Resampling.LANCZOS)
+              icon.save(os.path.join(folder,'ic_launcher.png'),optimize=True)
+              icon.save(os.path.join(folder,'ic_launcher_round.png'),optimize=True)
+              fg=master.resize((size*2,size*2),Image.Resampling.LANCZOS)
+              fg.save(os.path.join(folder,'ic_launcher_foreground.png'),optimize=True)
+          anydpi=os.path.join(base,'mipmap-anydpi-v26')
+          os.makedirs(anydpi,exist_ok=True)
+          with open(os.path.join(anydpi,'ic_launcher.xml'),'w') as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>')
+          values=os.path.join(base,'values')
+          os.makedirs(values,exist_ok=True)
+          with open(os.path.join(values,'ic_launcher_background.xml'),'w') as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="ic_launcher_background">#0751CB</color></resources>')
+          PY
+
       - name: Prepare Android user configuration
         run: |
           mkdir -p "$HOME/.config/.android"

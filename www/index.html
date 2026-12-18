@@ -261,7 +261,6 @@ DATA.units.forEach(u=>u.questions.forEach((q,i)=>all.push({q,unit:u,localIndex:i
 for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
 quizSet=all.slice(0,15);quizIndex=0;showView('quiz');renderQuestion();
 }
-$('comprehensive').addEventListener('click',startComprehensive);
 document.addEventListener('science:start-comprehensive',()=>{try{startComprehensive()}catch(err){reportSectionError('الاختبار الشامل',err)}});
 function renderQuestion(){
 answered=false;const item=quizSet[quizIndex],q=item.q;

@@ -30,8 +30,8 @@ jobs:
 
       - name: Install Android SDK
         run: |
-          yes | sudo ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses
-          sudo ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager \
+          yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses
+          ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
@@ -45,9 +45,18 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
+      - name: Prepare Android user configuration
+        run: |
+          mkdir -p "$HOME/.config/.android"
+          sudo chown -R "$USER":"$USER" "$HOME/.config"
+          chmod -R u+rwX "$HOME/.config"
+
       - name: Build APK
         working-directory: android
+        env:
+          ANDROID_USER_HOME: ${{ runner.temp }}/.android
         run: |
+          mkdir -p "$ANDROID_USER_HOME"
           chmod +x gradlew
           ./gradlew assembleDebug
 

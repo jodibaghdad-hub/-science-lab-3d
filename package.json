@@ -1,7 +1,7 @@
 {
   "name": "science-lab-3d",
-  "version": "1.0.0",
-  "description": "مختبر العلوم 3D - تطبيق تفاعلي لتقوية طلاب الصف الرابع الابتدائي في مادة العلوم - مجموعة Oshi",
+  "version": "2.0.0",
+  "description": "مختبر العلوم 3D - تطبيق تفاعلي ثلاثي الأبعاد لتقوية طلاب الصف الرابع الابتدائي في مادة العلوم - مجموعة Oshi",
   "main": "www/index.html",
   "scripts": {
     "build": "echo 'Static web app ready in www/'"

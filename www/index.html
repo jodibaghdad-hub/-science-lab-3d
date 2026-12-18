@@ -179,7 +179,34 @@ const sceneCleanups=new Map();
 let homeGridSignature=null;
 function save(){state.sound=soundOn;state.light=lightOn;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('تعذر حفظ التقدم على هذا الجهاز')}}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2200)}
-function showView(id){if(id!=='lesson')cleanupScene($('lesson-stage'));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='weak')renderWeak();if(id==='glossary')renderTerms();if(id==='home')renderHome()}
+let appViewStack=['home'];
+function showView(id,pushHistory=true){
+if(!$(id))return;
+if(id!=='lesson')cleanupScene($('lesson-stage'));
+document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+if(id==='weak')renderWeak();
+if(id==='glossary')renderTerms();
+if(id==='home')renderHome();
+if(pushHistory){
+if(appViewStack[appViewStack.length-1]!==id)appViewStack.push(id);
+try{history.pushState({scienceLabView:id},'',location.href.split('#')[0]+'#'+id)}catch(e){}
+}
+}
+function handleAppBack(){
+if(appViewStack.length>1){
+appViewStack.pop();
+const previous=appViewStack[appViewStack.length-1]||'home';
+showView(previous,false);
+try{history.replaceState({scienceLabView:previous},'',location.href.split('#')[0]+'#'+previous)}catch(e){}
+return;
+}
+showView('home',false);
+try{history.pushState({scienceLabView:'home'},'',location.href.split('#')[0]+'#home')}catch(e){}
+}
+try{history.replaceState({scienceLabView:'home'},'',location.href.split('#')[0]+'#home');history.pushState({scienceLabView:'home'},'',location.href.split('#')[0]+'#home')}catch(e){}
+window.addEventListener('popstate',()=>handleAppBack());
+
 function updateHeader(){
 $('xp').textContent=state.xp;
 const n=state.completed.length;
@@ -261,6 +288,13 @@ quizSet=all.slice(0,15);quizIndex=0;showView('quiz');renderQuestion();
 }
 document.addEventListener('science:start-comprehensive',()=>{try{startComprehensive()}catch(err){reportSectionError('الاختبار الشامل',err)}});
 function renderQuestion(){
+if(!Array.isArray(quizSet)||quizSet.length===0||!quizSet[quizIndex]){
+answered=false;
+$('quiz-heading').textContent='الاختبار';
+$('quiz-body').innerHTML='<div class="panel empty"><div style="font-size:34px">✎</div><h3>جاهز لاختبار معلوماتك؟</h3><p class="muted small">ابدأ الاختبار الشامل لتحصل على 15 سؤالاً عشوائياً من الوحدات الست مع التصحيح والشرح الفوري.</p><button class="btn good" id="quiz-start-comprehensive" type="button">ابدأ الاختبار الشامل ←</button></div>';
+$('quiz-start-comprehensive').addEventListener('click',startComprehensive);
+return;
+}
 answered=false;const item=quizSet[quizIndex],q=item.q;
 $('quiz-heading').textContent=quizMode==='comprehensive'?`الاختبار الشامل — ${quizIndex+1} من 15`:`اختبار ${item.unit.title} — ${quizIndex+1} من ${quizSet.length}`;
 $('quiz-body').innerHTML=`<div class="panel"><div class="unit-top"><span class="tag" style="background:${item.unit.color}">${esc(item.unit.title)}</span><span class="unit-count">${esc(q[0])}</span></div><h3 style="font-size:16px;line-height:1.8;margin:12px 0">${esc(q[1])}</h3><div class="options" id="answers">${q[2].map((a,i)=>`<button class="option" data-answer="${i}">${esc(a)}</button>`).join('')}</div><div class="feedback" id="feedback"></div><div class="btnrow"><span class="muted small" id="score-label">اختر إجابة واحدة</span><button class="btn" id="next-question" hidden>${quizIndex===quizSet.length-1?'إنهاء الاختبار':'السؤال التالي'}</button></div></div>`;
@@ -455,7 +489,7 @@ document.head.appendChild(threeScript);
 try{mountModel($('hero-stage'),'hero','hero')}catch(err){reportSectionError('مشهد الترحيب',err)}
 try{renderHome()}catch(err){reportSectionError('الوحدات والإنجازات',err)}
 try{renderTerms()}catch(err){reportSectionError('القاموس',err)}
-try{renderQuestion()}catch(err){reportSectionError('الاختبار',err);$('quiz-body').innerHTML='<div class="panel empty">تعذر تحميل أسئلة الاختبار حالياً.</div>'}
+try{quizSet=[];quizIndex=0;renderQuestion()}catch(err){reportSectionError('الاختبار',err);$('quiz-body').innerHTML='<div class="panel empty">تعذر تحميل شاشة الاختبار حالياً.</div>'}
 try{renderWeak()}catch(err){reportSectionError('نقاط ضعفي',err)}
 try{updateHeader()}catch(err){reportSectionError('الترويسة',err)}
 })();

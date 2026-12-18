@@ -171,8 +171,6 @@ if(!DATA||!Array.isArray(DATA.units)||DATA.units.length!==6||DATA.units.some(u=>
 DATA=makeFallbackData();
 reportSectionError('البيانات الاحتياطية',new Error('SCIENCE_DATA غير متاح أو غير مكتمل'));
 }
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='oshi_science_lab_3d_v210';
 let state={xp:0,completed:[],weak:[],sound:true,light:false,doneQuestions:[]};
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){console.warn('تعذر قراءة التقدم المحفوظ، سيبدأ التطبيق بحالة جديدة.',e)}

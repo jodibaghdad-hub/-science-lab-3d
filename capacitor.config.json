@@ -1,0 +1,9 @@
+{
+  "appId": "com.oshi.sciencelab3d",
+  "appName": "مختبر العلوم 3D",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

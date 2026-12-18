@@ -140,9 +140,9 @@ body.light .bottom-nav{background:#ffffffed;border-color:var(--line)}
 <script>
 /* تنقل مستقل عن تحميل بيانات المنهج */
 (()=>{const show=id=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='lesson'&&!document.getElementById('lesson'))return;};
-document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+
 document.getElementById('comprehensive')?.addEventListener('click',()=>{document.dispatchEvent(new CustomEvent('science:start-comprehensive'));});
-document.getElementById('lesson-back')?.addEventListener('click',()=>show('home'));
+
 })();
 </script>
 <script src="./data.js"></script>
@@ -193,7 +193,7 @@ if(appViewStack[appViewStack.length-1]!==id)appViewStack.push(id);
 try{history.pushState({scienceLabView:id},'',location.href.split('#')[0]+'#'+id)}catch(e){}
 }
 }
-function handleAppBack(){
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));\nfunction handleAppBack(){
 if(appViewStack.length>1){
 appViewStack.pop();
 const previous=appViewStack[appViewStack.length-1]||'home';

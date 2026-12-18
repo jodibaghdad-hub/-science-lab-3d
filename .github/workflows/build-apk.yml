@@ -70,11 +70,11 @@ jobs:
           anydpi=os.path.join(base,'mipmap-anydpi-v26')
           os.makedirs(anydpi,exist_ok=True)
           with open(os.path.join(anydpi,'ic_launcher.xml'),'w') as f:
-              f.write('<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>')
+              f.write('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>')
           values=os.path.join(base,'values')
           os.makedirs(values,exist_ok=True)
           with open(os.path.join(values,'ic_launcher_background.xml'),'w') as f:
-              f.write('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="ic_launcher_background">#0751CB</color></resources>')
+              f.write('<resources><color name="ic_launcher_background">#0751CB</color></resources>')
           PY
 
       - name: Prepare Android user configuration

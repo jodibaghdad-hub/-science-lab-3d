@@ -39,6 +39,7 @@ body.light .topbar{background:#ffffffed}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .unit{min-width:0;padding:10px;border-radius:19px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;cursor:pointer}
 .unit-art{height:105px;border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#122b49,#273c68);border:1px solid var(--line)}
+.model-fallback{width:100%;height:100%;display:grid;place-items:center;font-size:42px;background:radial-gradient(circle at 35% 25%,#315d8c,#0b1b31 72%);color:#fff;text-shadow:0 5px 16px #4baaff99}
 .unit-top,.unit-foot{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:10px;font-weight:900}
 .tag{padding:4px 8px;border-radius:9px;color:#10223a;background:var(--accent)}
 .unit h3{font-size:13px;line-height:1.5;margin:0;min-height:38px}
@@ -245,9 +246,9 @@ homeGridSignature=signature;
 host.innerHTML='';
 DATA.units.forEach((u,i)=>{
 const el=document.createElement('article');el.className='unit';el.style.setProperty('--accent',u.color);
-el.innerHTML=`<div class="unit-top"><span class="tag">الوحدة ${i+1}</span><span>${state.completed.includes(u.id)?'✓ مكتملة':'جاهزة'}</span></div><div class="unit-art" id="art-${u.id}"></div><h3>${esc(u.title)}</h3><p>${esc(u.intro)}</p><div class="unit-foot"><span>${u.lessons.length} دروس فرعية</span><span>افتح ←</span></div>`;
+el.innerHTML=`<div class="unit-top"><span class="tag">الوحدة ${i+1}</span><span>${state.completed.includes(u.id)?'✓ مكتملة':'جاهزة'}</span></div><div class="unit-art" id="art-${u.id}"><div class="model-fallback">🔬</div></div><h3>${esc(u.title)}</h3><p>${esc(u.intro)}</p><div class="unit-foot"><span>${u.lessons.length} دروس فرعية</span><span>افتح ←</span></div>`;
 el.addEventListener('click',()=>openUnit(u.id));host.appendChild(el);
-mountModel($('art-'+u.id),u.model,'unit-'+u.id);
+try{mountModel($('art-'+u.id),u.model,'unit-'+u.id)}catch(sceneError){console.warn('Unit illustration fallback:',sceneError)}
 });
 }
  }catch(err){reportSectionError('الرئيسية والوحدات',err)}
@@ -368,6 +369,10 @@ cleanupScene(el);
 el.innerHTML='';
 const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;height:100%;display:block;touch-action:pan-y';el.appendChild(canvas);
 const ctx=canvas.getContext('2d');let angle=0,tilt=-.16,drag=false,lastX=0,lastY=0,raf=0,alive=true;
+if(!ctx){
+el.innerHTML='<div class="model-fallback" role="img" aria-label="مجسم علوم ثلاثي الأبعاد">⚛️</div>';
+return;
+}
 const palette={cell:['#55baff','#b58cff'],plant:['#4bd39a','#ffc16b'],cycle:['#ffc16b','#59c7ff'],atom:['#b58cff','#5ccaff'],energy:['#ffc45d','#ff8b72'],gear:['#5bd9dc','#9b8cff'],hero:['#58baff','#a78bfa']};const colors=palette[kind]||palette.hero;
 function project(x,y,z,W,H,s){
 const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
@@ -493,7 +498,7 @@ const threeScript=document.createElement('script');
 threeScript.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';
 threeScript.async=true;threeScript.onload=upgradeWithThree;threeScript.onerror=()=>{};
 document.head.appendChild(threeScript);
-try{mountModel($('hero-stage'),'hero','hero')}catch(err){reportSectionError('مشهد الترحيب',err)}
+try{mountModel($('hero-stage'),'hero','hero')}catch(err){$('hero-stage').innerHTML='<div class="model-fallback">🔬</div>';console.warn('Hero illustration fallback:',err)}
 try{renderHome()}catch(err){reportSectionError('الوحدات والإنجازات',err)}
 try{renderTerms()}catch(err){reportSectionError('القاموس',err)}
 try{quizSet=[];quizIndex=0;renderQuestion()}catch(err){reportSectionError('الاختبار',err);$('quiz-body').innerHTML='<div class="panel empty">تعذر تحميل شاشة الاختبار حالياً.</div>'}

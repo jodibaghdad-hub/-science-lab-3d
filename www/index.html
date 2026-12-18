@@ -194,7 +194,8 @@ if(appViewStack[appViewStack.length-1]!==id)appViewStack.push(id);
 try{history.pushState({scienceLabView:id},'',location.href.split('#')[0]+'#'+id)}catch(e){}
 }
 }
-document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));\nfunction handleAppBack(){
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+function handleAppBack(){
 if(appViewStack.length>1){
 appViewStack.pop();
 const previous=appViewStack[appViewStack.length-1]||'home';

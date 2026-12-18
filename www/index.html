@@ -362,8 +362,9 @@ const T=window.THREE;
 const fallback=el.querySelector('canvas');
 if(!fallback)return;
 const kind=currentUnit.model;
+let renderer=null;
 try{
-const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+renderer=new T.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(el.clientWidth||180,el.clientHeight||120);
 renderer.outputColorSpace=T.SRGBColorSpace;
@@ -389,7 +390,7 @@ for(let i=0;i<3;i++){let tor=new T.Mesh(new T.TorusGeometry(.9,.022,8,48),mat(i=
 }else if(kind==='energy'){
 ball(0,0,0,.55,0xffb83f);for(let i=0;i<12;i++){let a=i*Math.PI/6;rod([Math.cos(a)*.7,Math.sin(a)*.7,0],[Math.cos(a)*1.08,Math.sin(a)*1.08,0],.04,0xffd66c)}
 }else if(kind==='gear){
-for(let g=0;g<2;g++){let x=g?-.42:.42,y=g?-.32:.32;let tor=new T.Mesh(new T.TorusGeometry(.48,.1,10,16),mat(g?0x8b7bea:0x49cbd5,.5));tor.position.set(x,y,0);root.add(tor);ball(x,y,.04,.15,0xe6f3ff);for(let i=0;i<8;i++){let a=i*Math.PI/4;rod([x+Math.cos(a)*.43,y+Math.sin(a)*43,0],[x+Math.cos(a)*.67,y+Math.sin(a)*.67,0],.055,g?0x8b7bea:0x49cbd5)}}
+for(let g=0;g<2;g++){let x=g?-.42:.42,y=g?-.32:.32;let tor=new T.Mesh(new T.TorusGeometry(.48,.1,10,16),mat(g?0x8b7bea:0x49cbd5,.5));tor.position.set(x,y,0);root.add(tor);ball(x,y,.04,.15,0xe6f3ff);for(let i=0;i<8;i++){let a=i*Math.PI/4;rod([x+Math.cos(a)*.43,y+Math.sin(a)*.43,0],[x+Math.cos(a)*.67,y+Math.sin(a)*.67,0],.055,g?0x8b7bea:0x49cbd5)}}
 }else{ball(0,0,0,.67,0x58aaff);ball(-.4,.3,.12,.25,0xa78bfa);ball(.4,-.25,.12,.22,0x51e0df)}
 let drag=false,px=0,py=0,alive=true,raf=0;
 const down=e=>{drag=true;px=e.clientX;py=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId)};
